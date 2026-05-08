@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Neo Stopwatch</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:#050816;
+    position:relative;
+}
+
+/* Animated Background */
+body::before,
+body::after{
+    content:'';
+    position:absolute;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    filter:blur(100px);
+    animation:float 8s infinite alternate ease-in-out;
+}
+
+body::before{
+    background:#7c3aed;
+    top:-150px;
+    left:-100px;
+}
+
+body::after{
+    background:#06b6d4;
+    bottom:-150px;
+    right:-100px;
+    animation-delay:2s;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(0px) translateX(0px);
+    }
+    to{
+        transform:translateY(40px) translateX(30px);
+    }
+}
+
+/* Glass Card */
+.container{
+    width:420px;
+    padding:35px;
+    border-radius:30px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    backdrop-filter:blur(20px);
+    box-shadow:
+        0 0 40px rgba(0,0,0,0.4),
+        inset 0 0 20px rgba(255,255,255,0.05);
+    text-align:center;
+    position:relative;
+    z-index:2;
+}
+
+/* Heading */
+.title{
+    font-size:2rem;
+    color:white;
+    font-weight:700;
+    letter-spacing:2px;
+    margin-bottom:20px;
+    text-transform:uppercase;
+}
+
+/* Stopwatch Ring */
+.circle{
+    width:250px;
+    height:250px;
+    margin:0 auto 30px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    background:conic-gradient(
+        #06b6d4 0deg,
+        #7c3aed 180deg,
+        #06b6d4 360deg
+    );
+    animation:rotate 6s linear infinite;
+}
+
+.circle::before{
+    content:'';
+    position:absolute;
+    width:220px;
+    height:220px;
+    background:#0f172a;
+    border-radius:50%;
+    box-shadow:inset 0 0 20px rgba(255,255,255,0.05);
+}
+
+@keyframes rotate{
+    100%{
+        transform:rotate(360deg);
+    }
+}
+
+/* Time */
+.time{
+    position:relative;
+    color:white;
+    font-size:2.5rem;
+    font-weight:600;
+    z-index:2;
+    text-shadow:0 0 10px rgba(255,255,255,0.4);
+}
+
+/* Buttons */
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+button{
+    border:none;
+    padding:14px 24px;
+    border-radius:15px;
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s ease;
+    color:white;
+    position:relative;
+    overflow:hidden;
+}
+
+button::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:rgba(255,255,255,0.2);
+    transition:0.5s;
+}
+
+button:hover::before{
+    left:100%;
+}
+
+.start{
+    background:linear-gradient(135deg,#06b6d4,#2563eb);
+    box-shadow:0 10px 25px rgba(37,99,235,0.4);
+}
+
+.pause{
+    background:linear-gradient(135deg,#f59e0b,#ef4444);
+    box-shadow:0 10px 25px rgba(239,68,68,0.4);
+}
+
+.reset{
+    background:linear-gradient(135deg,#7c3aed,#ec4899);
+    box-shadow:0 10px 25px rgba(236,72,153,0.4);
+}
+
+button:hover{
+    transform:translateY(-4px) scale(1.05);
+}
+
+/* Lap Section */
+.laps{
+    margin-top:25px;
+    max-height:180px;
+    overflow-y:auto;
+    padding-right:5px;
+}
+
+.laps::-webkit-scrollbar{
+    width:5px;
+}
+
+.laps::-webkit-scrollbar-thumb{
+    background:#7c3aed;
+    border-radius:10px;
+}
+
+.lap{
+    background:rgba(255,255,255,0.08);
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    animation:fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.footer{
+    margin-top:18px;
+    color:rgba(255,255,255,0.5);
+    font-size:0.8rem;
+    letter-spacing:1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">Neo Stopwatch</div>
+
+    <div class="circle">
+        <div class="time" id="display">
+            00:00:00
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button class="start" onclick="startStopwatch()">Start</button>
+        <button class="pause" onclick="pauseStopwatch()">Pause</button>
+        <button class="reset" onclick="resetStopwatch()">Reset</button>
+        <button class="start" onclick="lapTime()">Lap</button>
+    </div>
+
+    <div class="laps" id="laps"></div>
+
+    <div class="footer">
+        Designed with futuristic glassmorphism ✨
+    </div>
+
+</div>
+
+<script>
+let timer;
+let seconds = 0;
+let isRunning = false;
+let lapCount = 1;
+
+function updateDisplay() {
+
+    let hrs = Math.floor(seconds / 3600);
+    let mins = Math.floor((seconds % 3600) / 60);
+    let secs = seconds % 60;
+
+    hrs = String(hrs).padStart(2,'0');
+    mins = String(mins).padStart(2,'0');
+    secs = String(secs).padStart(2,'0');
+
+    document.getElementById("display").innerText =
+        `${hrs}:${mins}:${secs}`;
+}
+
+function startStopwatch(){
+
+    if(!isRunning){
+
+        isRunning = true;
+
+        timer = setInterval(() => {
+            seconds++;
+            updateDisplay();
+        },1000);
+    }
+}
+
+function pauseStopwatch(){
+
+    clearInterval(timer);
+    isRunning = false;
+}
+
+function resetStopwatch(){
+
+    clearInterval(timer);
+
+    seconds = 0;
+    isRunning = false;
+    lapCount = 1;
+
+    updateDisplay();
+
+    document.getElementById("laps").innerHTML = '';
+}
+
+function lapTime(){
+
+    if(seconds === 0) return;
+
+    const lapContainer = document.getElementById("laps");
+
+    const lap = document.createElement("div");
+
+    lap.classList.add("lap");
+
+    lap.innerHTML = `
+        <span>Lap ${lapCount}</span>
+        <span>${document.getElementById("display").innerText}</span>
+    `;
+
+    lapContainer.prepend(lap);
+
+    lapCount++;
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
